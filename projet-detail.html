@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Détail Projet</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- Sidebar injecté -->
+<div id="sidebar"></div>
+
+<!-- Zone principale -->
+<div class="ml-64 flex flex-col min-h-screen">
+
+  <!-- Header injecté -->
+  <div id="header"></div>
+
+  <!-- Contenu -->
+  <main class="p-8 flex-1">
+
+    <div class="bg-white p-8 rounded-2xl shadow">
+
+      <div class="flex justify-between items-center mb-6">
+        <h1 id="nom" class="text-3xl font-bold"></h1>
+
+        <span id="statutBadge"
+              class="px-4 py-1 rounded-full text-white text-sm font-medium">
+        </span>
+      </div>
+
+      <p id="description" class="text-gray-600 mb-6"></p>
+
+      <div class="grid grid-cols-2 gap-6">
+
+        <div class="bg-gray-50 p-4 rounded-xl">
+          <p class="text-sm text-gray-500">Secteur</p>
+          <p id="secteur" class="font-semibold text-lg"></p>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-xl">
+          <p class="text-sm text-gray-500">Pays</p>
+          <p id="pays" class="font-semibold text-lg"></p>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-xl">
+          <p class="text-sm text-gray-500">Financeurs</p>
+          <p id="financeurs" class="font-semibold"></p>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-xl">
+          <p class="text-sm text-gray-500">Organismes</p>
+          <p id="organismes" class="font-semibold"></p>
+        </div>
+
+      </div>
+
+      <a href="projets.html"
+         class="mt-8 inline-block text-blue-600 hover:underline">
+         ← Retour à la liste
+      </a>
+
+    </div>
+
+  </main>
+
+</div>
+
+<!-- Layout -->
+<script src="assets/js/layout.js"></script>
+<script>
+loadLayout();
+
+// --- Récupération projet ---
+const urlParams = new URLSearchParams(window.location.search);
+const id = parseInt(urlParams.get('id'));
+const projet = projets.find(p => p.id === id);
+
+// --- Sécurisation (si ID invalide) ---
+if (!projet) {
+  document.querySelector("main").innerHTML =
+    "<div class='p-8 text-red-600 font-bold'>Projet introuvable.</div>";
+} else {
+
+  document.getElementById("nom").innerText = projet.nom;
+  document.getElementById("description").innerText = projet.description;
+  document.getElementById("secteur").innerText = projet.secteur;
+  document.getElementById("pays").innerText = projet.pays;
+  document.getElementById("financeurs").innerText = projet.financeurs.join(", ");
+  document.getElementById("organismes").innerText = projet.organismes.join(", ");
+
+  // Badge statut dynamique
+  const badge = document.getElementById("statutBadge");
+  badge.innerText = projet.statut;
+
+  if (projet.statut === "En cours") {
+    badge.classList.add("bg-green-500");
+  } else {
+    badge.classList.add("bg-gray-500");
+  }
+}
+
+</script>
+
+</body>
+</html>

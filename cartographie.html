@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Cartographie - Atlas PSEau</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- Sidebar -->
+<div id="sidebar"></div>
+
+<!-- Zone principale -->
+<div class="ml-64 flex flex-col min-h-screen">
+
+  <!-- Header -->
+  <div id="header"></div>
+
+  <!-- Contenu -->
+  <main class="p-8 flex-1">
+
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold">Cartographie des Projets</h1>
+      <span class="text-sm text-gray-500" id="mapCount"></span>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow overflow-hidden">
+      <div id="map" class="w-full" style="height: 600px;"></div>
+    </div>
+
+  </main>
+
+</div>
+
+<!-- Layout -->
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+// --- Initialisation carte ---
+var map = L.map('map').setView([5, 10], 4);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+// --- Coordonnées simplifiées par pays ---
+const coordsPays = {
+  "Cameroun": [3.848, 11.502],
+  "Sénégal": [14.716, -17.467],
+  "Maroc": [33.9716, -6.8498],
+  "Mali": [12.6392, -8.0029],
+  "Côte d'Ivoire": [5.3600, -4.0083],
+  "Burkina Faso": [12.3714, -1.5197],
+  "RDC": [-4.4419, 15.2663],
+  "Niger": [13.5128, 2.1126],
+  "Togo": [6.1725, 1.2314],
+  "Guinée": [9.6412, -13.5784],
+  "Bénin": [6.3703, 2.3912],
+  "Tunisie": [36.8065, 10.1815],
+  "Madagascar": [-18.8792, 47.5079],
+  "Tchad": [12.1348, 15.0557]
+};
+
+// --- Ajouter projets dynamiquement ---
+let compteur = 0;
+
+projets.forEach(p => {
+
+  if(coordsPays[p.pays]) {
+
+    const marker = L.marker(coordsPays[p.pays]).addTo(map);
+
+    marker.bindPopup(`
+      <div style="min-width:200px">
+        <strong>${p.nom}</strong><br>
+        ${p.pays}<br>
+        <span style="color:${p.statut === 'En cours' ? 'green' : 'gray'}">
+          ${p.statut}
+        </span><br><br>
+        <a href="projet-detail.html?id=${p.id}" 
+           style="color:blue;text-decoration:underline">
+           Voir détail
+        </a>
+      </div>
+    `);
+
+    compteur++;
+  }
+
+});
+
+document.getElementById("mapCount").innerText = compteur + " projet(s) cartographié(s)";
+
+</script>
+
+</body>
+</html>

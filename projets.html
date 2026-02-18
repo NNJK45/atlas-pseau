@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Projets - Atlas PSEau</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- Sidebar injecté -->
+<div id="sidebar"></div>
+
+<!-- Zone principale -->
+<div class="ml-64 flex flex-col min-h-screen">
+
+  <!-- Header injecté -->
+  <div id="header"></div>
+
+  <!-- Contenu -->
+  <main class="p-8 flex-1">
+
+    <!-- Titre -->
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold">Liste des Projets</h1>
+      <span class="text-sm text-gray-500" id="projectCount"></span>
+    </div>
+
+    <!-- FILTRES -->
+    <div class="bg-white p-6 rounded-2xl shadow mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+
+      <input id="searchInput"
+             type="text"
+             placeholder="🔎 Rechercher un projet..."
+             class="border p-2 rounded w-full focus:ring-2 focus:ring-blue-400">
+
+      <select id="filterPays" class="border p-2 rounded focus:ring-2 focus:ring-blue-400">
+        <option value="">Tous les pays</option>
+      </select>
+
+      <select id="filterSecteur" class="border p-2 rounded focus:ring-2 focus:ring-blue-400">
+        <option value="">Tous les secteurs</option>
+      </select>
+
+      <select id="filterStatut" class="border p-2 rounded focus:ring-2 focus:ring-blue-400">
+        <option value="">Tous les statuts</option>
+        <option value="En cours">En cours</option>
+        <option value="Terminé">Terminé</option>
+      </select>
+
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="bg-white p-6 rounded-2xl shadow overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b text-left text-gray-600 uppercase text-xs">
+            <th class="py-3">Nom</th>
+            <th>Secteur</th>
+            <th>Pays</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="projectList" class="text-gray-700"></tbody>
+      </table>
+    </div>
+
+  </main>
+
+</div>
+
+<!-- Layout -->
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+// --- Remplir dynamiquement les filtres ---
+const paysUniques = [...new Set(projets.map(p => p.pays))];
+const secteurUniques = [...new Set(projets.map(p => p.secteur))];
+
+paysUniques.forEach(p => {
+  document.getElementById("filterPays").innerHTML += `<option value="${p}">${p}</option>`;
+});
+
+secteurUniques.forEach(s => {
+  document.getElementById("filterSecteur").innerHTML += `<option value="${s}">${s}</option>`;
+});
+
+// --- Fonction affichage ---
+function afficherProjets(data) {
+  let html = "";
+
+  if(data.length === 0){
+    html = `
+      <tr>
+        <td colspan="4" class="text-center py-6 text-gray-400">
+          Aucun projet trouvé
+        </td>
+      </tr>`;
+  }
+
+  data.forEach(p => {
+    html += `
+      <tr class="border-b hover:bg-gray-50 transition">
+        <td class="py-3 font-medium">
+          <a href="projet-detail.html?id=${p.id}" 
+             class="text-blue-600 hover:underline">
+            ${p.nom}
+          </a>
+        </td>
+        <td>${p.secteur}</td>
+        <td>${p.pays}</td>
+        <td>
+          <span class="px-3 py-1 rounded-full text-white text-xs font-medium
+            ${p.statut === 'En cours' ? 'bg-green-500' : 'bg-gray-500'}">
+            ${p.statut}
+          </span>
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("projectList").innerHTML = html;
+  document.getElementById("projectCount").innerText = `${data.length} projet(s)`;
+}
+
+// --- Fonction filtrage ---
+function filtrer() {
+
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const pays = document.getElementById("filterPays").value;
+  const secteur = document.getElementById("filterSecteur").value;
+  const statut = document.getElementById("filterStatut").value;
+
+  const resultat = projets.filter(p => {
+
+    return (
+      (p.nom.toLowerCase().includes(search)) &&
+      (pays === "" || p.pays === pays) &&
+      (secteur === "" || p.secteur === secteur) &&
+      (statut === "" || p.statut === statut)
+    );
+
+  });
+
+  afficherProjets(resultat);
+}
+
+// --- Event Listeners ---
+document.getElementById("searchInput").addEventListener("input", filtrer);
+document.getElementById("filterPays").addEventListener("change", filtrer);
+document.getElementById("filterSecteur").addEventListener("change", filtrer);
+document.getElementById("filterStatut").addEventListener("change", filtrer);
+
+// Initial load
+afficherProjets(projets);
+
+</script>
+
+</body>
+</html>

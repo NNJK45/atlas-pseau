@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard - Atlas PSEau</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div id="sidebar"></div>
+
+<div class="ml-64 flex flex-col min-h-screen">
+
+<div id="header"></div>
+
+<main class="p-8 flex-1">
+
+<h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+
+<!-- KPI CARDS -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<p class="text-gray-500 text-sm">Total projets</p>
+<p id="kpiTotal" class="text-3xl font-bold"></p>
+</div>
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<p class="text-gray-500 text-sm">En cours</p>
+<p id="kpiEncours" class="text-3xl font-bold text-green-600"></p>
+</div>
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<p class="text-gray-500 text-sm">Terminés</p>
+<p id="kpiTermine" class="text-3xl font-bold text-gray-600"></p>
+</div>
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<p class="text-gray-500 text-sm">Financeurs uniques</p>
+<p id="kpiFinanceurs" class="text-3xl font-bold text-blue-600"></p>
+</div>
+
+</div>
+
+<!-- GRAPHIQUES -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<h2 class="font-semibold mb-4">Projets par secteur</h2>
+<canvas id="chartSecteur"></canvas>
+</div>
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<h2 class="font-semibold mb-4">Projets par pays</h2>
+<canvas id="chartPays"></canvas>
+</div>
+
+</div>
+
+<!-- TOP FINANCEURS -->
+<div class="bg-white p-6 rounded-2xl shadow mb-8">
+<h2 class="font-semibold mb-4">Top financeurs</h2>
+<canvas id="chartFinanceurs"></canvas>
+</div>
+
+<!-- MINI CARTE -->
+<div class="bg-white p-6 rounded-2xl shadow">
+<h2 class="font-semibold mb-4">Carte des projets</h2>
+<div id="miniMap" style="height:400px;"></div>
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+/* ================= KPI ================= */
+
+document.getElementById("kpiTotal").innerText = projets.length;
+
+document.getElementById("kpiEncours").innerText =
+projets.filter(p => p.statut === "En cours").length;
+
+document.getElementById("kpiTermine").innerText =
+projets.filter(p => p.statut === "Terminé").length;
+
+const financeursUniques = [...new Set(projets.flatMap(p => p.financeurs))];
+document.getElementById("kpiFinanceurs").innerText = financeursUniques.length;
+
+/* ================= GRAPHIQUES ================= */
+
+function countBy(key){
+return projets.reduce((acc, p) => {
+acc[p[key]] = (acc[p[key]] || 0) + 1;
+return acc;
+}, {});
+}
+
+function countFinanceurs(){
+let counts = {};
+projets.forEach(p => {
+p.financeurs.forEach(f => {
+counts[f] = (counts[f] || 0) + 1;
+});
+});
+return counts;
+}
+
+new Chart(document.getElementById("chartSecteur"), {
+type: "bar",
+data: {
+labels: Object.keys(countBy("secteur")),
+datasets: [{
+data: Object.values(countBy("secteur"))
+}]
+}
+});
+
+new Chart(document.getElementById("chartPays"), {
+type: "bar",
+data: {
+labels: Object.keys(countBy("pays")),
+datasets: [{
+data: Object.values(countBy("pays"))
+}]
+}
+});
+
+new Chart(document.getElementById("chartFinanceurs"), {
+type: "bar",
+data: {
+labels: Object.keys(countFinanceurs()),
+datasets: [{
+data: Object.values(countFinanceurs())
+}]
+}
+});
+
+/* ================= MINI CARTE ================= */
+
+var map = L.map('miniMap').setView([5, 10], 4);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
+.addTo(map);
+
+const coordsPays = {
+"Cameroun":[3.848,11.502],
+"Sénégal":[14.716,-17.467],
+"Maroc":[33.9716,-6.8498],
+"Mali":[12.6392,-8.0029],
+"Côte d'Ivoire":[5.3600,-4.0083],
+"Burkina Faso":[12.3714,-1.5197],
+"RDC":[-4.4419,15.2663],
+"Niger":[13.5128,2.1126],
+"Togo":[6.1725,1.2314],
+"Guinée":[9.6412,-13.5784],
+"Bénin":[6.3703,2.3912],
+"Tunisie":[36.8065,10.1815],
+"Madagascar":[-18.8792,47.5079],
+"Tchad":[12.1348,15.0557]
+};
+
+projets.forEach(p => {
+if(coordsPays[p.pays]){
+L.circleMarker(coordsPays[p.pays], {
+radius: 6
+})
+.addTo(map)
+.bindPopup(p.nom);
+}
+});
+
+</script>
+
+</body>
+</html>
