@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Documents - Atlas PSEau</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div id="sidebar"></div>
+
+<div class="ml-64 flex flex-col min-h-screen">
+
+<div id="header"></div>
+
+<main class="p-8 flex-1">
+
+<h1 class="text-3xl font-bold mb-6">Documents</h1>
+
+<!-- FILTRES -->
+<div class="bg-white p-6 rounded-2xl shadow mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+
+<input id="searchInput"
+       type="text"
+       placeholder="🔎 Rechercher par titre..."
+       class="border p-2 rounded focus:ring-2 focus:ring-blue-400">
+
+<select id="filterAuteur"
+        class="border p-2 rounded focus:ring-2 focus:ring-blue-400">
+<option value="">Tous les auteurs</option>
+</select>
+
+<select id="filterAnnee"
+        class="border p-2 rounded focus:ring-2 focus:ring-blue-400">
+<option value="">Toutes les années</option>
+</select>
+
+</div>
+
+<!-- LISTE -->
+<div class="bg-white p-6 rounded-2xl shadow overflow-x-auto">
+<table class="w-full text-sm">
+<thead>
+<tr class="border-b text-left text-gray-600 uppercase text-xs">
+<th>Titre</th>
+<th>Auteur</th>
+<th>Année</th>
+<th>Téléchargement</th>
+</tr>
+</thead>
+<tbody id="documentList"></tbody>
+</table>
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+/* ================= REMPLIR FILTRES ================= */
+
+const auteursUniques = [...new Set(documents.map(d => d.auteur))];
+const anneesUniques = [...new Set(documents.map(d => d.annee))];
+
+auteursUniques.forEach(a => {
+  document.getElementById("filterAuteur").innerHTML +=
+    `<option value="${a}">${a}</option>`;
+});
+
+anneesUniques.sort((a,b)=>b-a).forEach(a => {
+  document.getElementById("filterAnnee").innerHTML +=
+    `<option value="${a}">${a}</option>`;
+});
+
+/* ================= AFFICHAGE ================= */
+
+function afficherDocuments(data){
+
+  let html = "";
+
+  if(data.length === 0){
+    html = `
+    <tr>
+      <td colspan="4" class="text-center py-6 text-gray-400">
+        Aucun document trouvé
+      </td>
+    </tr>`;
+  }
+
+  data.forEach(d => {
+    html += `
+    <tr class="border-b hover:bg-gray-50 transition">
+      <td class="py-3 font-medium">${d.titre}</td>
+      <td>${d.auteur}</td>
+      <td>${d.annee}</td>
+      <td>
+        <a href="${d.fichier}" 
+           class="text-blue-600 hover:underline">
+           Télécharger
+        </a>
+      </td>
+    </tr>
+    `;
+  });
+
+  document.getElementById("documentList").innerHTML = html;
+}
+
+/* ================= FILTRAGE ================= */
+
+function filtrer(){
+
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const auteur = document.getElementById("filterAuteur").value;
+  const annee = document.getElementById("filterAnnee").value;
+
+  const resultat = documents.filter(d => {
+
+    return (
+      d.titre.toLowerCase().includes(search) &&
+      (auteur === "" || d.auteur === auteur) &&
+      (annee === "" || d.annee == annee)
+    );
+
+  });
+
+  afficherDocuments(resultat);
+}
+
+/* ================= EVENTS ================= */
+
+document.getElementById("searchInput")
+        .addEventListener("input", filtrer);
+
+document.getElementById("filterAuteur")
+        .addEventListener("change", filtrer);
+
+document.getElementById("filterAnnee")
+        .addEventListener("change", filtrer);
+
+/* Initial */
+afficherDocuments(documents);
+
+</script>
+
+</body>
+</html>

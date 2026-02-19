@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Détail Organisme</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div id="sidebar"></div>
+
+<div class="ml-64 flex flex-col min-h-screen">
+
+<div id="header"></div>
+
+<main class="p-8 flex-1">
+
+<div class="bg-white p-8 rounded-2xl shadow">
+
+<h1 id="nom" class="text-3xl font-bold mb-4"></h1>
+
+<p><strong>Pays :</strong> <span id="pays"></span></p>
+<p><strong>Secteur :</strong> <span id="secteur"></span></p>
+<p><strong>Contact :</strong> <span id="contact"></span></p>
+
+<hr class="my-6">
+
+<h2 class="text-xl font-semibold mb-4">Projets associés</h2>
+
+<ul id="projetsAssocies" class="space-y-2"></ul>
+
+<a href="organismes.html" class="mt-6 inline-block text-blue-600 hover:underline">
+← Retour
+</a>
+
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+const urlParams = new URLSearchParams(window.location.search);
+const id = parseInt(urlParams.get('id'));
+const organisme = organismes.find(o => o.id === id);
+
+if (!organisme) {
+  document.querySelector("main").innerHTML =
+  "<div class='p-8 text-red-600 font-bold'>Organisme introuvable.</div>";
+} else {
+
+  document.getElementById("nom").innerText = organisme.nom;
+  document.getElementById("pays").innerText = organisme.pays;
+  document.getElementById("secteur").innerText = organisme.secteur;
+  document.getElementById("contact").innerText = organisme.contact;
+
+  const projetsAssocies = projets.filter(p =>
+    p.organismes.includes(organisme.nom)
+  );
+
+  let list = "";
+  projetsAssocies.forEach(p => {
+    list += `
+      <li>
+        <a href="projet-detail.html?id=${p.id}" class="text-blue-600 hover:underline">
+          ${p.nom}
+        </a>
+      </li>
+    `;
+  });
+
+  document.getElementById("projetsAssocies").innerHTML = list;
+}
+
+</script>
+
+</body>
+</html>

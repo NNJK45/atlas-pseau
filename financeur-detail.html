@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Détail Financeur</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div id="sidebar"></div>
+
+<div class="ml-64 flex flex-col min-h-screen">
+
+<div id="header"></div>
+
+<main class="p-8 flex-1">
+
+<div class="bg-white p-8 rounded-2xl shadow">
+
+<h1 id="nom" class="text-3xl font-bold mb-4"></h1>
+
+<p><strong>Pays :</strong> <span id="pays"></span></p>
+<p><strong>Total financé :</strong> 
+   <span id="total" class="font-semibold text-green-600"></span>
+</p>
+
+<hr class="my-6">
+
+<h2 class="text-xl font-semibold mb-4">Projets financés</h2>
+<ul id="projetsAssocies" class="space-y-2 mb-8"></ul>
+
+<h2 class="text-xl font-semibold mb-4">Répartition par pays</h2>
+<canvas id="chartPays"></canvas>
+
+<a href="financeurs.html" 
+   class="mt-6 inline-block text-blue-600 hover:underline">
+← Retour
+</a>
+
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+const urlParams = new URLSearchParams(window.location.search);
+const id = parseInt(urlParams.get('id'));
+const financeur = financeurs.find(f => f.id === id);
+
+if (!financeur) {
+  document.querySelector("main").innerHTML =
+  "<div class='p-8 text-red-600 font-bold'>Financeur introuvable.</div>";
+} else {
+
+  document.getElementById("nom").innerText = financeur.nom;
+  document.getElementById("pays").innerText = financeur.pays;
+
+  const projetsAssocies = projets.filter(p =>
+    p.financeurs.includes(financeur.nom)
+  );
+
+  const total = projetsAssocies
+                .reduce((sum, p) => sum + (p.montant || 0), 0);
+
+  document.getElementById("total").innerText =
+    total.toLocaleString() + " €";
+
+  let list = "";
+  projetsAssocies.forEach(p => {
+    list += `
+      <li>
+        <a href="projet-detail.html?id=${p.id}" 
+           class="text-blue-600 hover:underline">
+          ${p.nom}
+        </a>
+      </li>
+    `;
+  });
+
+  document.getElementById("projetsAssocies").innerHTML = list;
+
+  // Répartition géographique
+  const repartition = {};
+  projetsAssocies.forEach(p => {
+    repartition[p.pays] = (repartition[p.pays] || 0) + 1;
+  });
+
+  new Chart(document.getElementById("chartPays"), {
+    type: "bar",
+    data: {
+      labels: Object.keys(repartition),
+      datasets: [{
+        data: Object.values(repartition)
+      }]
+    }
+  });
+
+}
+
+</script>
+
+</body>
+</html>

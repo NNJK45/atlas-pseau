@@ -180,3 +180,49 @@ const projets = [
     organismes: ["Institut Eau Afrique"]
   }
 ];
+
+const organismes = [
+  {
+    id: 1,
+    nom: "ONG Eau Vive",
+    pays: "Cameroun",
+    secteur: "Hydraulique",
+    contact: "contact@eauvive.org"
+  },
+  {
+    id: 2,
+    nom: "HydroTech",
+    pays: "Sénégal",
+    secteur: "Assainissement",
+    contact: "info@hydrotech.sn"
+  },
+  {
+    id: 3,
+    nom: "GreenSan",
+    pays: "Niger",
+    secteur: "Assainissement",
+    contact: "contact@greensan.org"
+  }
+];
+const financeurs = [
+  { id: 1, nom: "AFD", pays: "France" },
+  { id: 2, nom: "UNICEF", pays: "International" },
+  { id: 3, nom: "Banque Mondiale", pays: "International" }
+];
+
+const documents = [
+  {
+    id: 1,
+    titre: "Rapport Annuel 2023",
+    auteur: "AFD",
+    annee: 2023,
+    fichier: "#"
+  },
+  {
+    id: 2,
+    titre: "Étude Impact Eau Rurale",
+    auteur: "UNICEF",
+    annee: 2022,
+    fichier: "#"
+  }
+];

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Organismes - Atlas PSEau</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div id="sidebar"></div>
+
+<div class="ml-64 flex flex-col min-h-screen">
+
+<div id="header"></div>
+
+<main class="p-8 flex-1">
+
+<h1 class="text-3xl font-bold mb-6">Organismes</h1>
+
+<div class="bg-white p-6 rounded-2xl shadow overflow-x-auto">
+<table class="w-full text-sm">
+<thead>
+<tr class="border-b text-left text-gray-600 uppercase text-xs">
+<th>Nom</th>
+<th>Pays</th>
+<th>Secteur</th>
+<th>Projets associés</th>
+</tr>
+</thead>
+<tbody id="organismeList"></tbody>
+</table>
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+function countProjetsOrganisme(nom) {
+  return projets.filter(p => p.organismes.includes(nom)).length;
+}
+
+let html = "";
+
+organismes.forEach(o => {
+  html += `
+  <tr class="border-b hover:bg-gray-50 transition">
+    <td class="py-3 font-medium">
+      <a href="organisme-detail.html?id=${o.id}" class="text-blue-600 hover:underline">
+        ${o.nom}
+      </a>
+    </td>
+    <td>${o.pays}</td>
+    <td>${o.secteur}</td>
+    <td>${countProjetsOrganisme(o.nom)}</td>
+  </tr>
+  `;
+});
+
+document.getElementById("organismeList").innerHTML = html;
+
+</script>
+
+</body>
+</html>

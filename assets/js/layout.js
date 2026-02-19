@@ -10,6 +10,7 @@ function loadLayout() {
         <a href="organismes.html" class="block hover:text-blue-300">Organismes</a>
         <a href="financeurs.html" class="block hover:text-blue-300">Financeurs</a>
         <a href="cartographie.html" class="block hover:text-blue-300">Cartographie</a>
+        <a href="documents.html" class="block hover:text-blue-300">Documents</a>
       </nav>
     </aside>
   `;

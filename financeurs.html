@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Financeurs - Atlas PSEau</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/data.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div id="sidebar"></div>
+
+<div class="ml-64 flex flex-col min-h-screen">
+
+<div id="header"></div>
+
+<main class="p-8 flex-1">
+
+<h1 class="text-3xl font-bold mb-6">Financeurs</h1>
+
+<div class="bg-white p-6 rounded-2xl shadow overflow-x-auto">
+<table class="w-full text-sm">
+<thead>
+<tr class="border-b text-left text-gray-600 uppercase text-xs">
+<th>Nom</th>
+<th>Pays</th>
+<th>Projets financés</th>
+<th>Total financé</th>
+</tr>
+</thead>
+<tbody id="financeurList"></tbody>
+</table>
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/layout.js"></script>
+
+<script>
+loadLayout();
+
+function projetsFinanceur(nom) {
+  return projets.filter(p => p.financeurs.includes(nom));
+}
+
+function totalFinanceur(nom) {
+  return projetsFinanceur(nom)
+         .reduce((sum, p) => sum + (p.montant || 0), 0);
+}
+
+let html = "";
+
+financeurs.forEach(f => {
+  html += `
+  <tr class="border-b hover:bg-gray-50 transition">
+    <td class="py-3 font-medium">
+      <a href="financeur-detail.html?id=${f.id}" 
+         class="text-blue-600 hover:underline">
+        ${f.nom}
+      </a>
+    </td>
+    <td>${f.pays}</td>
+    <td>${projetsFinanceur(f.nom).length}</td>
+    <td>${totalFinanceur(f.nom).toLocaleString()} €</td>
+  </tr>
+  `;
+});
+
+document.getElementById("financeurList").innerHTML = html;
+
+</script>
+
+</body>
+</html>
